@@ -1,0 +1,272 @@
+﻿@model Proje.Models.AgizVeDisSagligiViewModel
+@{
+    ViewData["Title"] = "Ağız ve Diş Sağlığı";
+    var today = DateTime.Today;
+}
+<!--Düzenleme Bitti-->
+<div class="container-fluid px-4">
+    <h2 class="mt-4">@ViewData["Title"]</h2>
+    <p class="text-muted">Günlük aktivitelerinizi kaydedin, hedeflerinizi yönetin ve ilerlemenizi takip edin.</p>
+
+    <ul class="nav nav-tabs mt-4" id="healthTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="durum-tab" data-bs-toggle="tab" data-bs-target="#durum-tab-pane" type="button" role="tab" aria-controls="durum-tab-pane" aria-selected="true">Durum</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="hedef-tab" data-bs-toggle="tab" data-bs-target="#hedef-tab-pane" type="button" role="tab" aria-controls="hedef-tab-pane" aria-selected="false">Hedefler</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="healthTabContent">
+
+        <div class="tab-pane fade show active" id="durum-tab-pane" role="tabpanel" aria-labelledby="durum-tab" tabindex="0">
+            <div class="p-3">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header"><h5>Aktivite Girişi</h5></div>
+                            <div class="card-body">
+                                <form asp-controller="AgizVeDisSagligi" asp-action="SaveLog" method="post">
+                                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                                    <div class="mb-3">
+                                        <label asp-for="LogEntry.DateToLog" class="form-label">Tarih</label>
+                                        <input asp-for="LogEntry.DateToLog" class="form-control" type="date">
+                                        <span asp-validation-for="LogEntry.DateToLog" class="text-danger"></span>
+                                    </div>
+                                        <div class="mb-3">
+                                                <p class="mb-2">Aktiviteler:</p>
+                                            <div class="form-check form-switch">
+                                                <input asp-for="LogEntry.Brushed" class="form-check-input">
+                                                <label asp-for="LogEntry.Brushed" class="form-check-label">Diş Fırçalama</label>
+                                            </div>
+
+                                            <div class="form-check form-switch">
+                                                <input asp-for="LogEntry.Flossed" class="form-check-input">
+                                                <label asp-for="LogEntry.Flossed" class="form-check-label">Diş İpi</label>
+                                            </div>
+
+                                            <div class="form-check form-switch">
+                                                <input asp-for="LogEntry.Rinsed" class="form-check-input">
+                                                <label asp-for="LogEntry.Rinsed" class="form-check-label">Gargara</label>
+                                            </div>
+
+                                    </div>
+                                    <hr />
+                                    <button type="submit" class="btn btn-primary">Aktiviteleri Kaydet</button>
+
+                                </form>
+                                <hr class="my-4">
+                                <form id="note-form">
+                                    <h6 class="mb-3">Günlük Not</h6>
+                                    <div class="mb-3">
+                                        <label for="note-date" class="form-label">Not Tarihi</label>
+                                        <input asp-for="NoteEntry.NoteDate" class="form-control" type="date" id="note-date">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="note-content" class="form-label">Not İçeriği</label>
+                                        <textarea asp-for="NoteEntry.NoteText" class="form-control" id="note-content" rows="3" placeholder="Bugünkü notunuzu yazın..." maxlength="1000"></textarea>
+                                        <div class="form-text">En fazla 1000 karakter</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-info">Notu Kaydet</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="d-flex flex-column gap-4 h-100">
+                          <div class="card shadow-sm">
+                            <div class="card-header"><h5>Son 7 Gün Özeti</h5></div>
+                             <div class="card-body">
+                                <div class="row g-2 text-center">
+                                    @for (int i = 6; i >= 0; i--)
+                                    {
+                                        var day = today.AddDays(-i);
+                                        var logForDay = Model.LogEntry.Last7DaysLogs.FirstOrDefault(l => l.LogDate.Date == day.Date);
+                                        var noteForDay = Model.NoteEntry.Last7DaysNotes.FirstOrDefault(n => n.CreatedDate.Date == day.Date);
+                                        <div class="col">
+                                            <div class="day-column p-2 @(day.Date == today ? "current-day" : "")">
+                                                <div class="day-header mb-2">
+                                                    <div class="fw-bold">@day.ToString("ddd")</div>
+                                                    <div class="text-muted small">@day.Day @day.ToString("MMM")</div>
+                                                </div>
+                                                <!-- Aktivite Kutuları -->
+                                                <div class="d-flex flex-column gap-1 flex-grow-1">
+                                                    <div class="task-box @(logForDay?.Brushed == true ? "completed" : "")" title="Diş Fırçalama"><ion-icon name="pencil-outline"></ion-icon></div>
+                                                    <div class="task-box @(logForDay?.Flossed == true ? "completed" : "")" title="Diş İpi"><i class="bi bi-bezier2"></i></div>
+                                                    <div class="task-box @(logForDay?.Rinsed == true ? "completed" : "")" title="Gargara"><i class="bi bi-droplet-half"></i></div>
+                                                </div>
+                                                <!-- Not Kutusu -->
+                                                <div class="note-box @(noteForDay != null && !string.IsNullOrEmpty(noteForDay.NoteText) ? "has-note" : "")"
+                                                     title="@(noteForDay != null && !string.IsNullOrEmpty(noteForDay.NoteText) ? "Not mevcut - tıklayın" : "Not yok")"
+                                                     data-date="@day.ToString("yyyy-MM-dd")"
+                                                     data-note-content="@(noteForDay?.NoteText ?? "")"
+                                                     onclick="showNoteModal(this)">
+                                                    <i class="bi bi-journal-text"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                     }
+                                </div>
+                             </div>
+                          </div>
+                          <div class="card show-sm flex-grow-1">
+                            <!--Tavsiye Not-->
+                            <div class="card-header bg-primary-subtle d-flex align-items-center">
+                                  <i class="bi bi-lightbulb me-2 fs-5"></i>
+                                  <h5 class="card-title mb-0">Günün Sağlık Notu</h5>
+                            </div>
+                            <div class="card-body d-flex flex-column p-4">
+                               <div class="flex-grow-1 d-flex justify-content-center align-items-center">
+                                        <p class="card-text text-center fs-5 px-3" id="health-tip-text">Yükleniyor...</p>
+                               </div>
+
+                                <div class="text-end">
+                                    <a href="#" id="new-tip-button" class="btn btn-sm btn-outline-secondary">
+                                        Yeni Not Getir <i class="bi bi-arrow-clockwise ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                          </div>
+                        </div>
+                    </div>                    
+                    <!-- Not Modal -->
+                    <div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="noteModalLabel">Günlük Not</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Tarih:</label>
+                                        <span id="modal-note-date"></span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Not İçeriği:</label>
+                                        <div id="modal-note-content" class="border rounded p-3 bg-light" style="min-height: 100px;">
+                                            <!-- Not içeriği buraya gelecek -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Kapat</button>
+                                    <button type="button" class="btn btn-primary">Düzenle</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="hedef-tab-pane" role="tabpanel" aria-labelledby="hedef-tab" tabindex="0">
+            <div class="p-3">
+                <div class="row g-4">
+
+                    <div class="col-lg-7">
+                        <h4>Mevcut Hedefler</h4>
+                        <hr>
+                        <div id="mevcut-hedefler-listesi">
+                            @if (Model.ExistingGoals.Any()) // Eğer mevcut hedefler varsa
+                            {
+                                @foreach (var goal in Model.ExistingGoals) // Hedefleri listele
+                                {
+                                    <div class="card shadow-sm mb-3">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h5 class="card-title">@goal.Title</h5>
+                                                    <p class="card-text mb-1 text-muted">@goal.Description</p>
+                                                    <span class="badge text-bg-info">@goal.Period</span>
+                                                    <span class="badge text-bg-warning">@goal.Importance</span>
+                                                </div>
+                                                <div>
+                                                    <button class="btn btn-sm btn-outline-danger btn-delete-goal" data-id="@goal.Id" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"><i class="bi bi-trash"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-light">Henüz bir hedef eklemediniz. Sağdaki formu kullanarak yeni bir hedef oluşturabilirsiniz.</div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="card shadow-sm bg-light h-100">
+                            <div class="card-body">
+                                <h4 class="mb-3">Yeni Hedef Ekle</h4>
+                                <form asp-controller="AgizVeDisSagligi" asp-action="AddGoal" method="post" id="yeni-hedef-form">
+                                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="NewGoal.Title" class="form-label">Başlık</label>
+                                        <input asp-for="NewGoal.Title" class="form-control">
+                                        <span asp-validation-for="NewGoal.Title" class="text-danger"></span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label asp-for="NewGoal.Description" class="form-label">Açıklama (Opsiyonel)</label>
+                                        <textarea asp-for="NewGoal.Description" class="form-control" rows="2"></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label asp-for="NewGoal.Period" class="form-label">Periyot</label>
+                                        <select asp-for="NewGoal.Period" class="form-select">
+                                            <option value="">Seçiniz...</option>
+                                            <option>Günde 1</option>
+                                            <option>Günde 2</option>
+                                            <option>Haftada 1</option>
+                                        </select>
+                                        <span asp-validation-for="NewGoal.Period" class="text-danger"></span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label asp-for="NewGoal.Importance" class="form-label">Önem</label>
+                                        <select asp-for="NewGoal.Importance" class="form-select">
+                                            <option value="">Seçiniz...</option>
+                                            <option>Düşük</option>
+                                            <option>Orta</option>
+                                            <option>Yüksek</option>
+                                        </select>
+                                        <span asp-validation-for="NewGoal.Importance" class="text-danger"></span>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-success">Yeni Hedefi Kaydet</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Hedefi Silmeyi Onayla</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bu hedefi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete-button">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <partial name="ValidationScriptsPartial" />
+    <script src="~/js/AgizVeDisSagligi.js"></script>
+}

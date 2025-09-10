@@ -1,0 +1,99 @@
+﻿@model Proje.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var today = DateTime.Today;
+}
+
+<!--ANA SAYFA-->
+<div  class="container-fluid px-4 mt-4">
+    <div class="row align-items-stretch g-4">
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><h5>Son 7 Gün Özeti</h5></div>
+                <div class="card-body">
+                    <div class="row g-2 text-center">
+                        @for (int i = 6; i >= 0; i--)
+                        {
+                            var day = today.AddDays(-i);
+                            var logForDay = Model.LogEntry.Last7DaysLogs.FirstOrDefault(l => l.LogDate.Date == day.Date);
+                            var noteForDay = Model.NoteEntry.Last7DaysNotes.FirstOrDefault(n => n.CreatedDate.Date == day.Date);
+                            <div class="col">
+                                <div class="day-column p-2 @(day.Date == today ? "current-day" : "")">
+                                    <div class="day-header mb-2">
+                                        <div class="fw-bold">@day.ToString("ddd")</div>
+                                        <div class="text-muted small">@day.Day @day.ToString("MMM")</div>
+                                    </div>
+                                    <div class="d-flex flex-column gap-1 flex-grow-1">
+                                        <!--Aktivite-->
+                                        <div class="task-box @(logForDay?.Brushed == true ? "completed" : "")" title="Diş Fırçalama"><ion-icon name="pencil-outline"></ion-icon></div>
+                                        <div class="task-box @(logForDay?.Flossed == true ? "completed" : "")" title="Diş İpi"><i class="bi bi-bezier2"></i></div>
+                                        <div class="task-box @(logForDay?.Rinsed == true ? "completed" : "")" title="Gargara"><i class="bi bi-droplet-half"></i></div>
+                                        <!--Günlük Aktivite Notu-->
+                                        <div class="note-box @(noteForDay != null && !string.IsNullOrEmpty(noteForDay.NoteText) ? "has-note" : "")"
+                                             title="@(noteForDay != null && !string.IsNullOrEmpty(noteForDay.NoteText) ? "Not mevcut - tıklayın" : "Not yok")"
+                                             data-date="@day.ToString("yyyy-MM-dd")"
+                                             data-note-content="@(noteForDay?.NoteText ?? "")">
+                                            <i class="bi bi-journal-text"></i>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Not Modal -->
+        <div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="noteModalLabel">Günlük Not</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tarih:</label>
+                            <span id="modal-note-date"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Not İçeriği:</label>
+                            <div id="modal-note-content" class="border rounded p-3 bg-light" style="min-height: 100px;">
+                                <!-- Not içeriği buraya gelecek -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Kapat</button>
+                        <button type="button" class="btn btn-primary" id="edit-note-btn">Düzenle</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--Tavsiye Not-->
+        <div class="col-lg-4">
+            <div class="card shadow-sm info-box h-100">
+                <div class="card-header bg-primary-subtle d-flex align-items-center">
+                    <i class="bi bi-lightbulb me-2 fs-5"></i>
+                    <h5 class="card-title mb-0">Günün Sağlık Notu</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text" id="health-tip-text">Yükleniyor...</p>
+                </div>
+                <div class="card-footer text-end">
+                    <a href="#" id="new-tip-button" class="btn btn-sm btn-outline-secondary">
+                        Yeni Not Getir <i class="bi bi-arrow-clockwise ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="ValidationScriptsPartial" />
+    <script src="~/js/Home.js"></script>
+}

@@ -1,0 +1,35 @@
+﻿.password-wrapper {
+    position: relative;
+}
+.password-wrapper .form-control {
+    padding-right: 2.5rem;
+}
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: rgb(108, 117, 125);  
+}
+password-strength-feedback ul {
+    list-style-type: none;
+    padding-left: 0;
+    margin-top: 5px;
+}
+#password-strength-feedback li {
+    transition: all 0.2s ease;
+}
+#password-strength-feedback li.invalid {
+    color: rgb(220, 53, 69);
+}
+
+#password-strength-feedback li.invalid::before {       
+    margin-right: 5px;
+}
+#password-strength-feedback li.valid {
+    color: rgb(25, 135, 84);
+}
+#password-strength-feedback li.valid::before { 
+    margin-right: 5px;
+}
